@@ -10,14 +10,14 @@
   <div class="container">
     <div class="header">
       <h1>⚙️ Settings</h1>
-      <p class="subtitle">Configure capture behavior</p>
+      <p class="subtitle">Customize your capture experience</p>
     </div>
     
     <form id="settingsForm" class="form">
       <div class="form-group">
         <label for="maxCaptureDepth">
           Maximum Capture Depth
-          <span class="help">Limits nesting level of captured elements</span>
+          <span class="help">How deep should we traverse the DOM? Higher values capture more detail but are slower.</span>
         </label>
         <input 
           type="number" 
@@ -32,7 +32,7 @@
       <div class="form-group">
         <label for="minElementSize">
           Minimum Element Size (px)
-          <span class="help">Filters out elements smaller than this</span>
+          <span class="help">Ignore elements smaller than this size to reduce noise in Figma.</span>
         </label>
         <input 
           type="number" 
@@ -46,8 +46,8 @@
       
       <div class="form-group">
         <label for="imageSizeLimit">
-          Image Size Limit (px)
-          <span class="help">Maximum dimension for captured images</span>
+          Image Quality Limit (px)
+          <span class="help">Maximum dimension for captured images. Increase this for higher quality.</span>
         </label>
         <input 
           type="number" 
@@ -67,14 +67,16 @@
             id="enableImageCapture" 
             name="enableImageCapture"
           />
-          <span>Enable Image Capture</span>
-          <span class="help">Include images in captured design</span>
+          <div>
+            <span>Enable Image Capture</span>
+            <span class="help">Automatically download and include images in the design.</span>
+          </div>
         </label>
       </div>
       
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save Settings</button>
-        <button type="button" id="resetBtn" class="btn btn-secondary">Reset to Defaults</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <button type="button" id="resetBtn" class="btn btn-secondary">Restore Defaults</button>
       </div>
       
       <div id="saveStatus" class="save-status hidden">
@@ -84,9 +86,10 @@
     </form>
     
     <div class="info-section">
-      <h2>About</h2>
-      <p>Web to Figma captures web pages and converts them to Figma-compatible format.</p>
-      <p class="version">Version 1.0.0</p>
+      <h2>About Web to Figma</h2>
+      <p>A professional-grade tool to capture web layouts and import them directly into Figma as editable layers.</p>
+      <p>Built for designers and developers who value precision and speed.</p>
+      <p class="version">v1.0.0</p>
     </div>
   </div>
   <script src="options.js"></script>

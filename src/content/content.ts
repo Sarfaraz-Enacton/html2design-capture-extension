@@ -149,30 +149,55 @@ function showVisualIndicator(): void {
   
   visualIndicator = document.createElement('div');
   visualIndicator.id = 'web-to-figma-indicator';
+  visualIndicator.setAttribute('data-h2d-ignore', 'true');
   visualIndicator.style.cssText = `
     position: fixed;
-    top: 16px;
-    right: 16px;
-    background: #0066FF;
+    top: 24px;
+    right: 24px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: white;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 14px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
     font-weight: 500;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
     z-index: 2147483647;
     pointer-events: none;
-    animation: pulse 2s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   `;
-  visualIndicator.textContent = 'Capturing page...';
   
-  // Add pulse animation
+  const spinner = document.createElement('div');
+  spinner.style.cssText = `
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  `;
+  
+  const text = document.createElement('span');
+  text.textContent = 'Capturing design...';
+  
+  visualIndicator.appendChild(spinner);
+  visualIndicator.appendChild(text);
+  
+  // Add animations
   const style = document.createElement('style');
   style.textContent = `
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.7; }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%) translateY(-20px); opacity: 0; }
+      to { transform: translateX(0) translateY(0); opacity: 1; }
     }
   `;
   document.head.appendChild(style);

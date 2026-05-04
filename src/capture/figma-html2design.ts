@@ -315,11 +315,14 @@
   function jr(e, t) {
     var n;
     let r =
-      (n = t.backgroundImage) == null ? void 0 : n.matchAll(/url\("(.*?)"\)/g);
-    if (r) for (let [o, a] of r) e.addImage(a);
+      (n = t.backgroundImage) == null ? void 0 : n.matchAll(/url\(["']?(.*?)["']?\)/g);
+    if (r) for (let [o, a] of r) a && e.addImage(a);
   }
   function _r(e, t) {
-    e instanceof HTMLImageElement && t.addImage(e.currentSrc);
+    if (e instanceof HTMLImageElement) {
+      let r = e.currentSrc || e.src;
+      r && t.addImage(r);
+    }
   }
   function $r(e, t) {
     e instanceof HTMLVideoElement &&
@@ -1472,10 +1475,10 @@
   }
   function gn(e, t) {
     if (t.aborted) return;
-    let r = requestAnimationFrame((n) => {
-      t.aborted || e(n);
-    });
-    t.addEventListener("abort", () => cancelAnimationFrame(r), { once: !0 });
+    let r = setTimeout(() => {
+      t.aborted || e(performance.now());
+    }, 0);
+    t.addEventListener("abort", () => clearTimeout(r), { once: !0 });
   }
   function tr(e, t, r, n, o, a) {
     return Array.isArray(e) || e.nodeType === Node.TEXT_NODE
