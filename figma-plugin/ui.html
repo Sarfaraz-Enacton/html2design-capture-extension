@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Web to Figma Importer</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: var(--figma-color-bg, #ffffff);
+      --bg-secondary: var(--figma-color-bg-secondary, #f5f5f5);
+      --text: var(--figma-color-text, #111111);
+      --text-secondary: var(--figma-color-text-secondary, #666666);
+      --border: var(--figma-color-border, #d9d9d9);
+      --brand: #0066ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font: 13px/1.4 Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg-secondary);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-secondary);
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--brand);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px;
+      font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row > * {
+      flex: 1;
+    }
+
+    #status {
+      min-height: 18px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="card">
+      <h1>Web to Figma Importer</h1>
+      <p>Capture a page with the browser extension, then import the clipboard payload here.</p>
+    </div>
+
+    <button id="importClipboard" class="primary">Import From Clipboard</button>
+    <div id="status"></div>
+
+    <div class="card">
+      <p>If clipboard access fails, paste the SVG markup below and import it manually.</p>
+    </div>
+
+    <textarea id="svgInput" placeholder="Paste SVG markup here"></textarea>
+
+    <div class="row">
+      <button id="importManual" class="secondary">Import Pasted SVG</button>
+      <button id="closePlugin" class="secondary">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const importClipboardBtn = document.getElementById('importClipboard');
+    const importManualBtn = document.getElementById('importManual');
+    const closePluginBtn = document.getElementById('closePlugin');
+    const svgInput = document.getElementById('svgInput');
+
+    function setStatus(message, isError = false) {
+      statusEl.textContent = message;
+      statusEl.style.color = isError ? '#d14343' : 'var(--text-secondary)';
+    }
+
+    function sendToPlugin(message) {
+      parent.postMessage({ pluginMessage: message }, '*');
+    }
+
+    function extractSvgFromHtml(html) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const svg = doc.querySelector('svg');
+      return svg ? svg.outerHTML : null;
+    }
+
+    async function readSvgFromClipboard() {
+      if (navigator.clipboard.read) {
+        const items = await navigator.clipboard.read();
+
+        for (const item of items) {
+          if (item.types.includes('image/svg+xml')) {
+            const blob = await item.getType('image/svg+xml');
+            return await blob.text();
+          }
+        }
+
+        for (const item of items) {
+          if (item.types.includes('text/html')) {
+            const blob = await item.getType('text/html');
+            const html = await blob.text();
+            const svg = extractSvgFromHtml(html);
+            if (svg) {
+              return svg;
+            }
+          }
+        }
+
+        for (const item of items) {
+          if (item.types.includes('text/plain')) {
+            const blob = await item.getType('text/plain');
+            const text = await blob.text();
+            if (text.includes('<svg')) {
+              return text;
+            }
+          }
+        }
+      }
+
+      const fallbackText = await navigator.clipboard.readText();
+      if (fallbackText.includes('<svg')) {
+        return fallbackText;
+      }
+
+      throw new Error('Clipboard does not contain SVG data from the extension.');
+    }
+
+    async function importFromClipboard() {
+      try {
+        setStatus('Reading clipboard...');
+        const svg = await readSvgFromClipboard();
+        svgInput.value = svg;
+        sendToPlugin({ type: 'import-svg', svg, name: 'Web Capture' });
+        setStatus('Import sent to Figma.');
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : 'Clipboard import failed', true);
+      }
+    }
+
+    function importManualSvg() {
+      const svg = svgInput.value.trim();
+      if (!svg || !svg.includes('<svg')) {
+        setStatus('Paste valid SVG markup first.', true);
+        return;
+      }
+
+      sendToPlugin({ type: 'import-svg', svg, name: 'Web Capture' });
+      setStatus('Import sent to Figma.');
+    }
+
+    importClipboardBtn.addEventListener('click', importFromClipboard);
+    importManualBtn.addEventListener('click', importManualSvg);
+    closePluginBtn.addEventListener('click', () => sendToPlugin({ type: 'close' }));
+  </script>
+</body>
+</html>

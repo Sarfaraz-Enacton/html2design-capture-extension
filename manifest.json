@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Web to Figma",
+  "version": "1.0.0",
+  "description": "Capture web pages and paste them directly into Figma",
+  
+  "permissions": [
+    "activeTab",
+    "clipboardWrite",
+    "storage",
+    "debugger",
+    "notifications",
+    "offscreen",
+    "scripting"
+  ],
+  
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  
+  "commands": {
+    "capture-page": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+C",
+        "mac": "Command+Shift+C"
+      },
+      "description": "Capture current page for Figma"
+    }
+  },
+  
+  "options_page": "options.html",
+  
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "web-to-figma@example.com",
+      "strict_min_version": "89.0"
+    }
+  },
+  
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

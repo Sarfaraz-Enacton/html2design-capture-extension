@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web to Figma</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Web to Figma</h1>
+      <p class="subtitle">Capture for Figma import</p>
+    </div>
+    
+    <div class="content">
+      <button id="captureBtn" class="btn btn-primary">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 3V17M3 10H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Capture Page
+      </button>
+      
+      <div id="status" class="status hidden">
+        <div class="status-icon">...</div>
+        <div class="status-text">Capturing...</div>
+      </div>
+      
+      <div id="success" class="success hidden">
+        <div class="success-icon">OK</div>
+        <div class="success-text">
+          <strong>Capture copied</strong>
+          <p>Open the Web to Figma importer plugin in Figma and import from clipboard.</p>
+        </div>
+      </div>
+      
+      <div id="error" class="error hidden">
+        <div class="error-icon">X</div>
+        <div class="error-text"></div>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <a href="#" id="settingsLink" class="link">Settings</a>
+      <span class="divider">*</span>
+      <span class="shortcut">Shortcut: <kbd>Ctrl+Shift+C</kbd></span>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

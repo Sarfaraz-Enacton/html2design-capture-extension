@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web to Figma - Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚙️ Settings</h1>
+      <p class="subtitle">Configure capture behavior</p>
+    </div>
+    
+    <form id="settingsForm" class="form">
+      <div class="form-group">
+        <label for="maxCaptureDepth">
+          Maximum Capture Depth
+          <span class="help">Limits nesting level of captured elements</span>
+        </label>
+        <input 
+          type="number" 
+          id="maxCaptureDepth" 
+          name="maxCaptureDepth" 
+          min="1" 
+          max="100" 
+          required
+        />
+      </div>
+      
+      <div class="form-group">
+        <label for="minElementSize">
+          Minimum Element Size (px)
+          <span class="help">Filters out elements smaller than this</span>
+        </label>
+        <input 
+          type="number" 
+          id="minElementSize" 
+          name="minElementSize" 
+          min="0" 
+          max="1000" 
+          required
+        />
+      </div>
+      
+      <div class="form-group">
+        <label for="imageSizeLimit">
+          Image Size Limit (px)
+          <span class="help">Maximum dimension for captured images</span>
+        </label>
+        <input 
+          type="number" 
+          id="imageSizeLimit" 
+          name="imageSizeLimit" 
+          min="256" 
+          max="8192" 
+          step="256"
+          required
+        />
+      </div>
+      
+      <div class="form-group checkbox-group">
+        <label>
+          <input 
+            type="checkbox" 
+            id="enableImageCapture" 
+            name="enableImageCapture"
+          />
+          <span>Enable Image Capture</span>
+          <span class="help">Include images in captured design</span>
+        </label>
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+        <button type="button" id="resetBtn" class="btn btn-secondary">Reset to Defaults</button>
+      </div>
+      
+      <div id="saveStatus" class="save-status hidden">
+        <span class="status-icon">✓</span>
+        <span class="status-text">Settings saved successfully!</span>
+      </div>
+    </form>
+    
+    <div class="info-section">
+      <h2>About</h2>
+      <p>Web to Figma captures web pages and converts them to Figma-compatible format.</p>
+      <p class="version">Version 1.0.0</p>
+    </div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

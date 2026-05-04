@@ -1,0 +1,7 @@
+{
+  "name": "Web to Figma Importer",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "main": "code.js",
+  "ui": "ui.html"
+}
